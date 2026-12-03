@@ -7,7 +7,6 @@ let actividades = [];
 const formularioActividad = document.getElementById("formActividad");
 
 async function solicitarApi(metodo, datos)
-
 {
 //declaramos las funcion y le damos los metodos que va a recibir
     const opciones = {

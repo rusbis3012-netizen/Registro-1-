@@ -6,7 +6,11 @@ class Prestamo {
 
     public function __construct() {
         $this->conexion = (new Conexion())->conectar();
+        //essto se activa en guardarPrestamos.php 
+        // para poder usar la conexion a la base de datos
+        // en $prestamo = new Prestamo();
     }
+    //
 
     public function listar($idAsociado = null) {
         $sql = "SELECT p.idPrestamo, p.valorPrestamo, p.tasaInteres,
@@ -21,8 +25,11 @@ class Prestamo {
                     GROUP BY idPrestamo
                 ) pagos ON pagos.idPrestamo = p.idPrestamo";
         $parametros = [];
+        //prepara la consulta para listar los prestamos,
+        // si es admin lista todos, si no solo los del asociado
 
         if ($idAsociado !== null) {
+            //si es asociado te consulta solo sus prestamos
             $sql .= " WHERE p.idAsociado = :idAsociado";
             $parametros[':idAsociado'] = $idAsociado;
         }
@@ -31,6 +38,7 @@ class Prestamo {
         $consulta = $this->conexion->prepare($sql);
         $consulta->execute($parametros);
         return $consulta->fetchAll();
+        //fetchAll devuelve todos los registros  de la consulta
     }
 
     public function buscarAsociado($documento) {
@@ -42,10 +50,12 @@ class Prestamo {
     }
 
     public function guardar($datos) {
+        //recibe $datos que contiene los datos del prestamo
         $consulta = $this->conexion->prepare(
             "INSERT INTO prestamos
              (valorPrestamo, tasaInteres, numeroCuotas, fechaPrestamo, idAsociado)
              VALUES (:valorPrestamo, :tasaInteres, :numeroCuotas, :fechaPrestamo, :idAsociado)"
+             //: son parametros que se reemplazan con los valores de $datos
         );
         return $consulta->execute([
             ':valorPrestamo' => $datos['valorPrestamo'],
@@ -75,6 +85,7 @@ class Prestamo {
             ':idPrestamo' => $datos['idPrestamo']
         ]);
         return $consulta->rowCount() > 0;
+        //devuelve la cantidad de filas afectadas por la consulta
     }
 
     public function eliminar($idPrestamo) {
@@ -83,6 +94,7 @@ class Prestamo {
         );
         $consulta->execute([':idPrestamo' => $idPrestamo]);
         return $consulta->rowCount() > 0;
+        //comprueba si se eilimino algo 
     }
 
     public function sumaPrestamo($idAsociado, $idPrestamoExcluir = null) {
@@ -92,14 +104,17 @@ class Prestamo {
                 WHERE idAsociado = :idAsociado";
 
         $parametros = [':idAsociado' => $idAsociado];
+        //guarda el id como parametro 
 
         if ($idPrestamoExcluir !== null) {
             $sql .= " AND idPrestamo <> :idPrestamoExcluir";
             $parametros[':idPrestamoExcluir'] = $idPrestamoExcluir;
         }
+        //si estas editando un prestamo, excluye ese prestamo de la suma
 
         $consulta = $this->conexion->prepare($sql);
         $consulta->execute($parametros);
         return $consulta->fetch(PDO::FETCH_ASSOC);
+        //devuelve el resultado como una arreglo asociativo 
     }
 }

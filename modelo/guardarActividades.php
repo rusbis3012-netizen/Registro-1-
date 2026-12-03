@@ -12,13 +12,14 @@ function leerDatos() {
 }
 
 function validarActividad($datos) {
+    //verifica los campos de la actividad 
     $nombre = $datos['nombreActividad'] ?? null;
     $fechaEvento = $datos['fechaEvento'] ?? null;
     $municipio = $datos['municipio'] ?? null;
     $totalRecaudado = $datos['totalRecaudado'] ?? null;
     $estado = $datos['estado'] ?? 'Programada';
 
-    if (!is_string($nombre) || trim($nombre) === "" || strlen(trim($nombre)) > 100 ||
+    if (!is_string($nombre) || trim($nombre) === "" || strlen(trim($nombre)) > 100 || //strlen cuenta cuantos caracteres tiene el texto
         !is_string($fechaEvento) || trim($fechaEvento) === "" ||
         !is_string($municipio) || trim($municipio) === "" || strlen(trim($municipio)) > 50 ||
         !is_string($estado) ||

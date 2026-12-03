@@ -14,6 +14,48 @@ const fechaMinimaPrestamo = [
 ].join("-");
 document.getElementById("fechaPrestamo").min = fechaMinimaPrestamo;
 
+
+
+
+formularioPrestamo.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    // recopilar los datos  y los pongo en datos 
+    const datos = Object.fromEntries(new FormData(formularioPrestamo).entries());
+    //entries obtiene en pares de nombre y valor
+    //Object.fromEntries() convierte esos pares en un objeto
+
+    const idPrestamo = formularioPrestamo.dataset.idPrestamo;
+    // si hay un idPrestamo, significa que estamos editando un 
+    // préstamo existente, por lo que se realiza una solicitud 
+    // PUT para actualizarlo. Si no hay idPrestamo, significa que 
+    // estamos creando un nuevo préstamo, por lo que se realiza una
+    //  solicitud POST para guardarlo.
+
+    try {
+        if (idPrestamo) {
+            datos.idPrestamo = Number(idPrestamo);
+            //Number(idPrestamo) convierte el id a num
+            await solicitarPrestamos("PUT", datos);
+        } else {
+            await solicitarPrestamos("POST", datos);
+        }
+        formularioPrestamo.reset();
+        //limpia los campos 
+        delete formularioPrestamo.dataset.idPrestamo;
+        //elimina el atributo data-idPrestamo del formulario
+        tituloModalPrestamo.textContent = "Registro de préstamo";
+        bootstrap.Modal.getOrCreateInstance(document.getElementById("modalPrestamo")).hide();
+        //Busca el modal y lo oculta 
+        //getOrCreateInstance es un método de Bootstrap que obtiene la instancia del modal si ya existe, o crea una nueva instancia si no exisste
+        await cargarPrestamos();
+        // llama a la función cargarPrestamos para 
+        // actualizar la lista de préstamos después d
+        // e guardar o editar un préstamo.
+    } catch (error) {
+        alert(error.message);
+    }
+});
+
 async function solicitarPrestamos(metodo, datos) {
     const opciones = {
         method: metodo,
@@ -28,6 +70,7 @@ async function solicitarPrestamos(metodo, datos) {
     const resultado = await respuesta.json();
     if (respuesta.status === 401) {
         window.location.href = "login.html";
+        // si la respuesta es 401, redirige al usuario a la página de inicio de sesión
         return;
     }
     if (!respuesta.ok || !resultado.success) {
@@ -291,29 +334,11 @@ async function fetchPago(datos) {
     return resultado;
 }
 
-formularioPrestamo.addEventListener("submit", async (evento) => {
-    evento.preventDefault();
-    const datos = Object.fromEntries(new FormData(formularioPrestamo).entries());
-    const idPrestamo = formularioPrestamo.dataset.idPrestamo;
 
-    try {
-        if (idPrestamo) {
-            datos.idPrestamo = Number(idPrestamo);
-            await solicitarPrestamos("PUT", datos);
-        } else {
-            await solicitarPrestamos("POST", datos);
-        }
-        formularioPrestamo.reset();
-        delete formularioPrestamo.dataset.idPrestamo;
-        tituloModalPrestamo.textContent = "Registro de préstamo";
-        bootstrap.Modal.getOrCreateInstance(document.getElementById("modalPrestamo")).hide();
-        await cargarPrestamos();
-    } catch (error) {
-        alert(error.message);
-    }
-});
+
 
 function editarPrestamo(prestamo) {
+    //recibe cprestamo como parametro
     formularioPrestamo.dataset.idPrestamo = prestamo.idPrestamo;
     document.getElementById("documento").value = prestamo.documento;
     document.getElementById("asociado").value = `${prestamo.nombres} ${prestamo.apellidos}`;
@@ -323,10 +348,12 @@ function editarPrestamo(prestamo) {
     document.getElementById("fechaPrestamo").value = prestamo.fechaPrestamo;
     tituloModalPrestamo.textContent = "Editar préstamo";
     bootstrap.Modal.getOrCreateInstance(document.getElementById("modalPrestamo")).show();
+    //abre el modal para editar el prestamo
 }
 
 async function eliminarPrestamo(prestamo) {
     if (!window.confirm("¿Desea eliminar este préstamo?")) {
+        //si no confirma, se cancela la eliminacion
         return;
     }
     try {
@@ -338,3 +365,5 @@ async function eliminarPrestamo(prestamo) {
 }
 
 cargarPrestamos();
+// llama a la funcion cargarPrestamos para que
+//  se ejecute al cargar la pagina
