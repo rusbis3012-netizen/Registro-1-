@@ -63,12 +63,14 @@
             <input type="date" class="form-control mb-3" id="fechaEvento" name="fechaEvento">
             <label for="lugar" class="form-label">municipio</label>
             <input type="text" class="form-control mb-3" id="municipio" name="municipio">
-            <label for="totalRecaudo" class="form-label">Total recaudado:</label>
-            <input type="number" class="form-control mb-1" id="totalRecaudo" name="totalRecaudado"
-                min="0" step="0.01" placeholder="Ingrese el total recaudado">
-            <small class="form-text d-block mb-3">
-                Ingresa el total final al marcar la actividad como finalizada.
-            </small>
+            <div id="campoTotalRecaudo" class="d-none">
+                <label for="totalRecaudo" class="form-label">Total recaudado:</label>
+                <input type="number" class="form-control mb-1" id="totalRecaudo" name="totalRecaudado"
+                    min="0" step="0.01" placeholder="Ingrese el total recaudado">
+                <small class="form-text d-block mb-3">
+                    Ingresa el total final al marcar la actividad como finalizada.
+                </small>
+            </div>
             <label for="responsable" class="form-label">Responsable:</label>
             <input type="text" class="form-control mb-3" id="responsable" name="responsable"
                 placeholder="Nombre del responsable">

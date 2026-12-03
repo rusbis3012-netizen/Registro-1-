@@ -80,12 +80,15 @@
                             <th scope="col">Interés</th>
                             <th scope="col">Cuotas</th>
                             <th scope="col">Fecha</th>
+                            <th scope="col">Cuotas pagadas</th>
+                            <th scope="col">Saldo pendiente</th>
+                            <th id="encabezadoPago" class="d-none" scope="col">Pagos</th>
                             <th id="encabezadoAcciones" class="d-none" scope="col">Acciones</th>
                         </tr>
                     </thead>
                     <tbody id="listaPrestamos">
                         <tr>
-                            <td colspan="7" class="text-center py-4">No hay préstamos registrados.</td>
+                            <td colspan="9" class="text-center py-4">No hay préstamos registrados.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -141,6 +144,64 @@
                             <button type="submit" class="btn btn-danger">Registrar préstamo</button>
                         </div>
                     </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalPagoCuotas" tabindex="-1" aria-labelledby="tituloPagoCuotas"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="tituloPagoCuotas">Pagar cuotas</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formularioPagoCuotas">
+                        <p id="resumenPrestamoPago" class="text-muted"></p>
+                        <label for="cantidadCuotasPago" class="form-label">Cuotas a pagar ahora:</label>
+                        <input type="number" class="form-control mb-3" id="cantidadCuotasPago"
+                            min="1" value="1" required>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="pagarSaldoTotal">
+                            <label class="form-check-label" for="pagarSaldoTotal">
+                                Pagar todo el saldo pendiente
+                            </label>
+                        </div>
+                        <div class="alert alert-info mb-0">
+                            Valor de este pago: <strong id="montoPagoCuotas"></strong>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-danger">Confirmar pago</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalHistorialCuotas" tabindex="-1" aria-labelledby="tituloHistorialCuotas"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="tituloHistorialCuotas">Cuotas pagadas</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Fecha</th>
+                                    <th scope="col">Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody id="listaHistorialCuotas"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>

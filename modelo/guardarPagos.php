@@ -57,7 +57,7 @@ try {
                 http_response_code(404);
                 throw new Exception('No se encontró el asociado de la sesión');
             }
-            // Consulta los préstamos que el asociado puede pagar este mes.
+            // Consulta los préstamos del asociado que tienen saldo pendiente.
             $prestamosParaPago = $pago->listarPrestamosParaPago($idAsociado);
         }
 
@@ -95,7 +95,7 @@ try {
         exit;
     }
 
-    // Procesa el pago mensual enviado por un asociado.
+    // Procesa el pago de cuotas enviado por un asociado.
     if ($esAsociado && $metodo === 'POST') {
         // Obtiene y valida el ID del préstamo seleccionado.
         $idPrestamo = filter_var($datos['idPrestamo'] ?? null, FILTER_VALIDATE_INT);
@@ -113,12 +113,26 @@ try {
             throw new Exception('No se encontro el asociado de la sesion');
         }
 
-        // Registra la cuota mensual después de validar el préstamo y el asociado.
-        $pagoRegistrado = $pago->registrarCuotaMensual($idPrestamo, $idAsociado);
-        // Devuelve el resultado del registro en formato JSON.
+        $cantidadCuotas = filter_var(
+            $datos['cantidadCuotas'] ?? 1,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+        $pagarTotal = $datos['pagarTotal'] ?? false;
+        if ($cantidadCuotas === false || !is_bool($pagarTotal)) {
+            http_response_code(400);
+            throw new Exception('La cantidad de cuotas o el tipo de pago no son validos');
+        }
+
+        $pagoRegistrado = $pago->registrarCuotas(
+            $idPrestamo,
+            $idAsociado,
+            $cantidadCuotas,
+            $pagarTotal
+        );
         echo json_encode([
             'success' => true,
-            'message' => 'Cuota mensual registrada correctamente',
+            'message' => 'Pago registrado correctamente',
             'pago' => $pagoRegistrado
         ]);
         // Finaliza la solicitud para no procesarla como pago manual.

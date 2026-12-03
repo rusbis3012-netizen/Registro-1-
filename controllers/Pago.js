@@ -6,7 +6,7 @@ const listaPagos = document.getElementById("listaPagos");
 const tituloModalPago = document.getElementById("tituloModalPago");
 let esAdministrador = false;
 let esAsociado = false;
-// Guarda los préstamos del asociado que tienen una cuota disponible este mes.
+// Guarda los préstamos del asociado que tienen saldo pendiente.
 let prestamosParaPago = [];
 
 const idPrestamoAdministrador = document.getElementById("idPrestamo");
@@ -58,7 +58,7 @@ async function cargarPagos() {
         // Oculta o muestra la columna de acciones solo para administradores.
         document.getElementById("encabezadoAcciones").classList.toggle("d-none", !esAdministrador);
         nuevoPago.classList.toggle("d-none", !esAdministrador && !esAsociado);
-        // Guarda los préstamos que el asociado puede pagar este mes.
+        // Guarda los préstamos del asociado que aún tienen cuotas pendientes.
         prestamosParaPago = resultado.prestamosParaPago || [];
         // Ajusta los campos del formulario al rol actual.
         configurarFormularioPago();
@@ -99,7 +99,7 @@ function configurarFormularioPago() {
 
     // Desactiva el registro si el asociado no tiene cuotas disponibles.
     nuevoPago.disabled = esAsociado && prestamosParaPago.length === 0;
-    // Informa al asociado cuando no tiene préstamos disponibles este mes.
+    // Informa al asociado cuando no tiene préstamos pendientes.
     mensajeSinCuotas.classList.toggle(
         "d-none",
         !esAsociado || prestamosParaPago.length > 0
@@ -114,7 +114,7 @@ function configurarFormularioPago() {
     opcionInicial.value = "";
     opcionInicial.textContent = prestamosParaPago.length
         ? "Selecciona un préstamo"
-        : "No tienes cuotas disponibles este mes";
+        : "No tienes cuotas pendientes";
     idPrestamoAsociado.append(opcionInicial);
 
     // Agrega cada préstamo disponible como una opción del selector.
@@ -235,7 +235,7 @@ formularioPago.addEventListener("submit", async (evento) => {
             if (!datos.idPrestamo) {
                 throw new Error("Selecciona un préstamo con cuota disponible.");
             }
-            // Registra el pago mensual mediante una petición POST.
+            // Registra el pago mediante una petición POST.
             await solicitarPagos("POST", datos);
         // El administrador identifica una edición por el idPago guardado.
         } else if (idPago) {

@@ -6,7 +6,9 @@ let actividades = [];
 //arreglo vacio donde se guardan las variables que mandes de php
 const formularioActividad = document.getElementById("formActividad");
 
-async function solicitarApi(metodo, datos) {
+async function solicitarApi(metodo, datos)
+
+{
 //declaramos las funcion y le damos los metodos que va a recibir
     const opciones = {
         method: metodo,
@@ -259,6 +261,16 @@ if (formularioActividad && !["admin", "administrador"].includes(rolLocal)) {
     window.location.replace("Actividades.html");
 } else if (formularioActividad) {
     const actividadEditarTexto = sessionStorage.getItem("actividadEditar");
+    const estadoActividad = document.getElementById("estado");
+    const campoTotalRecaudo = document.getElementById("campoTotalRecaudo");
+    const inputTotalRecaudo = document.getElementById("totalRecaudo");
+
+    function actualizarCampoRecaudo() {
+        const finalizada = estadoActividad.value === "Finalizada";
+        campoTotalRecaudo.classList.toggle("d-none", !finalizada);
+        inputTotalRecaudo.required = finalizada;
+        inputTotalRecaudo.disabled = !finalizada;
+    }
 
     if (actividadEditarTexto) {
         const actividadEditar = JSON.parse(actividadEditarTexto);
@@ -275,6 +287,9 @@ if (formularioActividad && !["admin", "administrador"].includes(rolLocal)) {
         formularioActividad.querySelector('button[type="submit"]').textContent = "Guardar cambios";
         sessionStorage.removeItem("actividadEditar");
     }
+
+    estadoActividad.addEventListener("change", actualizarCampoRecaudo);
+    actualizarCampoRecaudo();
 
     formularioActividad.addEventListener("submit", async (evento) => {
         evento.preventDefault();

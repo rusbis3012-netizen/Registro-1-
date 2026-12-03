@@ -11,9 +11,15 @@ class Prestamo {
     public function listar($idAsociado = null) {
         $sql = "SELECT p.idPrestamo, p.valorPrestamo, p.tasaInteres,
                        p.numeroCuotas, p.fechaPrestamo, p.idAsociado,
-                       a.documento, a.nombres, a.apellidos
+                       a.documento, a.nombres, a.apellidos,
+                       COALESCE(pagos.totalPagado, 0) AS totalPagado
                 FROM prestamos p
-                JOIN asociados a ON a.idAsociado = p.idAsociado";
+                JOIN asociados a ON a.idAsociado = p.idAsociado
+                LEFT JOIN (
+                    SELECT idPrestamo, SUM(valorCuota) AS totalPagado
+                    FROM pagos_cuotas
+                    GROUP BY idPrestamo
+                ) pagos ON pagos.idPrestamo = p.idPrestamo";
         $parametros = [];
 
         if ($idAsociado !== null) {
